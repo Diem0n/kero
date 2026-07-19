@@ -4,9 +4,11 @@ use std::time::Duration;
 use tauri::{image::Image, AppHandle, Emitter, Manager};
 use tauri_plugin_notification::NotificationExt;
 
-static TRAY_ICON_IDLE: &[u8] = include_bytes!("../icons/tray/idle.png");
-static TRAY_ICON_FOCUS: &[u8] = include_bytes!("../icons/tray/focus.png");
-static TRAY_ICON_BREAK: &[u8] = include_bytes!("../icons/tray/break.png");
+// Blink cycle, eyes open -> closed -> open (frames 0-4 of the sprite sheet).
+static TRAY_FRAME_OPEN: &[u8] = include_bytes!("../icons/tray/frame0.png");
+static TRAY_FRAME_HALF: &[u8] = include_bytes!("../icons/tray/frame1.png");
+static TRAY_FRAME_CLOSED: &[u8] = include_bytes!("../icons/tray/frame2.png");
+static TRAY_ICON_PAUSED: &[u8] = include_bytes!("../icons/tray/paused.png");
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -221,9 +223,19 @@ pub fn update_tray(app: &AppHandle, payload: &TickPayload) {
         ReportedPhase::Paused => format!("Kero — Paused {mins:02}:{secs:02}"),
     };
     let icon_bytes = match payload.phase {
-        ReportedPhase::Focus => TRAY_ICON_FOCUS,
-        ReportedPhase::ShortBreak | ReportedPhase::LongBreak => TRAY_ICON_BREAK,
-        ReportedPhase::Idle | ReportedPhase::Paused => TRAY_ICON_IDLE,
+        ReportedPhase::Paused => TRAY_ICON_PAUSED,
+        ReportedPhase::Idle => TRAY_FRAME_OPEN,
+        // ponytail: blink cadence is a fixed every-5s pattern off `remaining`
+        // rather than randomized, since it's driven by the existing 1s
+        // ticker with no separate animation clock. Add jitter (e.g. from a
+        // per-session random offset) if the fixed rhythm reads as too mechanical.
+        ReportedPhase::Focus | ReportedPhase::ShortBreak | ReportedPhase::LongBreak => {
+            match payload.remaining % 5 {
+                0 => TRAY_FRAME_CLOSED,
+                1 => TRAY_FRAME_HALF,
+                _ => TRAY_FRAME_OPEN,
+            }
+        }
     };
     if let Some(tray) = app.tray_by_id("frog") {
         let _ = tray.set_tooltip(Some(text.as_str()));

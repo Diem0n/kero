@@ -69,7 +69,7 @@ pub fn run() {
             )?;
 
             let idle_icon = tauri::image::Image::from_bytes(include_bytes!(
-                "../icons/tray/idle.png"
+                "../icons/tray/frame0.png"
             ))?;
             TrayIconBuilder::with_id("frog")
                 .icon(idle_icon)
