@@ -39,6 +39,12 @@ npm run tauri dev    # run locally
 npm run tauri build  # produces a .app and .dmg in src-tauri/target/release/bundle/
 ```
 
+> If `npm run tauri build` fails at the `bundle_dmg.sh` step with a `No space left on device`
+> error despite having free disk space, you're likely building inside a sandboxed/virtualized
+> macOS environment whose `hdiutil` can't mount a fresh disk image. The `.app` itself still
+> builds fine — work around it with `npm run tauri build -- --bundles app` to skip just the
+> `.dmg` step. Real macOS runners (including the CI workflow below) aren't affected.
+
 ### Windows
 
 - [Microsoft Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
