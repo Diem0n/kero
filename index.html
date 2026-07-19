@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kero settings</title>
+    <script type="module" src="/src/settings.ts" defer></script>
+  </head>
+
+  <body>
+    <main class="settings">
+      <h1>Kero settings</h1>
+      <form id="settings-form">
+        <div class="field">
+          <label for="focusMin">Focus (min)</label>
+          <input type="number" id="focusMin" min="1" max="180" value="25" required />
+        </div>
+        <div class="field">
+          <label for="shortBreakMin">Short break (min)</label>
+          <input type="number" id="shortBreakMin" min="1" max="60" value="5" required />
+        </div>
+        <div class="field">
+          <label for="longBreakMin">Long break (min)</label>
+          <input type="number" id="longBreakMin" min="1" max="120" value="15" required />
+        </div>
+        <div class="field">
+          <label for="sessionsBeforeLongBreak">Focus sessions before long break</label>
+          <input type="number" id="sessionsBeforeLongBreak" min="1" max="12" value="4" required />
+        </div>
+        <div class="field">
+          <label for="notifyEnabled">Notify on phase end</label>
+          <input type="checkbox" id="notifyEnabled" checked />
+        </div>
+        <div class="field">
+          <label for="soundEnabled">Sound on phase end</label>
+          <input type="checkbox" id="soundEnabled" checked />
+        </div>
+        <div class="field">
+          <label for="autostart">Start on login</label>
+          <input type="checkbox" id="autostart" />
+        </div>
+      </form>
+    </main>
+  </body>
+</html>
